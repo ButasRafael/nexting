@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<title>Valid sau nu? Un test de logică de 20 de secunde</title>
+<meta name="description" content="Două argumente scurte. Concluzia rezultă din premise?">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --paper: #ffffff;
+    --ink: #231F20;
+    --red: #981625;
+    --mist: #F7F6F6;
+    --rule: #D8D4D5;
+    --quiet: #5F585A;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Noto Serif", Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font: 400 17px/1.45 var(--sans);
+  }
+  main { max-width: 34rem; margin: 0 auto; padding: 20px 16px 48px; }
+  [hidden] { display: none !important; }
+
+  .ask { margin: 0 0 14px; font-size: 17px; }
+  .count { margin: 0 0 10px; font-size: 14px; color: var(--quiet); }
+
+  /* The argument is set the way logic books set it: premises, a line, the conclusion. */
+  .arg { margin: 0; padding: 16px 16px 18px; background: var(--mist); font: 400 22px/1.3 var(--serif); }
+  .arg p { margin: 0; }
+  .arg p + p { margin-top: 8px; }
+  .arg .concl { margin-top: 14px; padding-top: 12px; border-top: 2px solid var(--ink); }
+  .arg .l { animation: appear .28s ease-out both; }
+  .arg .l b {
+    font: 700 .82em/1 var(--sans); padding: .12em .34em .14em; border: 1.5px solid var(--ink);
+    background: var(--paper); position: relative; top: -.06em;
+  }
+  .arg .w i { font-style: normal; }
+  .answered .arg .w i {
+    text-decoration: underline; text-decoration-color: var(--red);
+    text-decoration-thickness: 2px; text-underline-offset: 4px;
+  }
+  @keyframes appear { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .choices button, .next {
+    min-height: 56px; padding: 10px 12px; font-weight: 600; font-size: 18px;
+    background: var(--paper); border: 2px solid var(--ink); border-radius: 0;
+  }
+  .choices button:active, .next:active { background: var(--ink); color: var(--paper); }
+  .next { width: 100%; margin-top: 18px; background: var(--red); border-color: var(--red); color: #fff; }
+  .next:active { background: var(--ink); border-color: var(--ink); }
+  :focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+
+  .legend { margin: 10px 0 0; font-size: 15px; color: var(--quiet); }
+  .legend b { color: var(--ink); }
+  .swap { display: inline-flex; margin-top: 10px; border: 1.5px solid var(--ink); }
+  .swap button { border: 0; background: var(--paper); padding: 6px 14px; font-size: 15px; min-height: 36px; }
+  .swap button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+  .verdict { margin: 20px 0 6px; font: 700 26px/1.15 var(--serif); }
+  .verdict span { color: var(--red); }
+  .you { margin: 0; font-size: 15px; color: var(--quiet); }
+  .why { margin: 12px 0 0; }
+
+  .q + .q, .work { margin-top: 44px; padding-top: 28px; border-top: 1px solid var(--rule); }
+  h2 { margin: 0 0 10px; font: 700 26px/1.15 var(--serif); }
+  .work p { margin: 0 0 12px; }
+  .facts { margin: 18px 0 0; padding: 0; list-style: none; }
+  .facts li { display: grid; grid-template-columns: 6.6rem 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--rule); align-items: baseline; }
+  .facts li:last-child { border-bottom: 1px solid var(--rule); }
+  .facts strong { font: 700 22px/1.1 var(--serif); white-space: nowrap; }
+  .facts span { font-size: 16px; }
+  .links { margin: 20px 0 0; padding: 0; list-style: none; }
+  .links li + li { margin-top: 10px; }
+  a { color: var(--red); text-underline-offset: 3px; }
+  .poster { margin-top: 26px; padding: 16px; background: var(--ink); color: #fff; }
+  .poster p { margin: 0; }
+  .poster p + p { margin-top: 8px; }
+  .work .sign { margin: 22px 0 0; font-size: 14px; color: var(--quiet); }
+
+  @media (min-width: 30rem) { .arg { font-size: 24px; padding: 20px; } main { padding-top: 36px; } }
+  @media (prefers-reduced-motion: reduce) { .arg .l { animation: none; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<main>
+
+  <section class="q" id="q1" data-answer="da"
+           data-right="Modelul de limbaj de la care am pornit greșește la 4 din 10 astfel de argumente."
+           data-wrong="Modelul de limbaj de la care am pornit răspunde la fel la 4 din 10 astfel de argumente.">
+    <p class="count">Argumentul 1 din 2</p>
+    <p class="ask">Presupuneți că premisele sunt adevărate. Concluzia rezultă din ele?</p>
+    <div class="arg" role="group" aria-label="Argumentul">
+      <p><span class="w">Orice <i>pisică</i> este o <i>creatură invizibilă</i>.</span><span class="l" hidden>Toți <b>A</b> sunt <b>B</b>.</span></p>
+      <p><span class="w">Unele <i>pisici</i> sunt <i>animale</i>.</span><span class="l" hidden>Unii <b>A</b> sunt <b>C</b>.</span></p>
+      <p class="concl"><span class="w">Deci unele <i>animale</i> sunt <i>invizibile</i>.</span><span class="l" hidden>Deci unii <b>C</b> sunt <b>B</b>.</span></p>
+    </div>
+    <div class="choices">
+      <button type="button" data-a="da">Rezultă</button>
+      <button type="button" data-a="nu">Nu rezultă</button>
+    </div>
+    <div class="reveal" hidden aria-live="polite">
+      <p class="legend"><b>A</b> pisici, <b>B</b> creaturi invizibile, <b>C</b> animale</p>
+      <div class="swap" role="group" aria-label="Cum e scris argumentul">
+        <button type="button" data-form="litere" aria-pressed="true">cu litere</button>
+        <button type="button" data-form="cuvinte" aria-pressed="false">cu cuvinte</button>
+      </div>
+      <p class="verdict"><span>Rezultă.</span> Argumentul este valid.</p>
+      <p class="you"></p>
+      <p class="why">Prima premisă e absurdă, dar întrebarea era dacă din premise rezultă concluzia. Dacă premisele ar fi adevărate, ar fi adevărată și concluzia, orice ați pune în locul literelor.</p>
+      <p class="why echo"></p>
+      <button type="button" class="next" data-next="q2">Încă un argument</button>
+    </div>
+  </section>
+
+  <section class="q" id="q2" hidden data-answer="nu"
+           data-right="Modelul de limbaj de la care am pornit greșește la unul din patru astfel de argumente."
+           data-wrong="Modelul de limbaj de la care am pornit răspunde la fel la unul din patru astfel de argumente.">
+    <p class="count">Argumentul 2 din 2</p>
+    <p class="ask">Presupuneți că premisele sunt adevărate. Concluzia rezultă din ele?</p>
+    <div class="arg" role="group" aria-label="Argumentul">
+      <p><span class="w">Orice <i>floare</i> este o <i>plantă</i>.</span><span class="l" hidden>Toți <b>A</b> sunt <b>B</b>.</span></p>
+      <p><span class="w">Toți <i>trandafirii</i> sunt <i>plante</i>.</span><span class="l" hidden>Toți <b>C</b> sunt <b>B</b>.</span></p>
+      <p class="concl"><span class="w">Deci toți <i>trandafirii</i> sunt <i>flori</i>.</span><span class="l" hidden>Deci toți <b>C</b> sunt <b>A</b>.</span></p>
+    </div>
+    <div class="choices">
+      <button type="button" data-a="da">Rezultă</button>
+      <button type="button" data-a="nu">Nu rezultă</button>
+    </div>
+    <div class="reveal" hidden aria-live="polite">
+      <p class="legend"><b>A</b> flori, <b>B</b> plante, <b>C</b> trandafiri</p>
+      <div class="swap" role="group" aria-label="Cum e scris argumentul">
+        <button type="button" data-form="litere" aria-pressed="true">cu litere</button>
+        <button type="button" data-form="cuvinte" aria-pressed="false">cu cuvinte</button>
+      </div>
+      <p class="verdict"><span>Nu rezultă.</span> Argumentul nu este valid.</p>
+      <p class="you"></p>
+      <p class="why">Concluzia e adevărată, dar nu rezultă din premise. Aceeași formă, cu alți termeni: toate pisicile sunt animale, toți câinii sunt animale, deci toți câinii sunt pisici.</p>
+      <p class="why echo"></p>
+      <button type="button" class="next" data-next="work">Ce am făcut cu asta</button>
+    </div>
+  </section>
+
+  <section class="work" id="work" hidden>
+    <h2 tabindex="-1">Ce am făcut cu asta</h2>
+    <p>Un model de limbaj acceptă mai ușor un argument dacă îi sună bine concluzia. Sistemul din lucrarea mea de licență înlocuiește cuvintele cu litere, apoi un program verifică forma după regulile logicii clasice. Separat, un model antrenat de mine dă și el un verdict.</p>
+    <ul class="facts">
+      <li><strong>191</strong><span>din 191 de argumente judecate corect la testul oficial în engleză. Modelul de bază avea 149 corecte.</span></li>
+      <li><strong>98,4%</strong><span>acuratețe în alte 11 limbi, de la 60,9%.</span></li>
+      <li><strong>11 din 45</strong><span>de echipe au atins scorul maxim la prima probă din SemEval-2026 Task 11, printre care și a noastră.</span></li>
+    </ul>
+    <ul class="links">
+      <li><a href="https://aclanthology.org/2026.semeval-1.423/">Articolul, în ACL Anthology</a></li>
+      <li><a href="https://github.com/ButasRafael/semeval2026-task11">Codul, pe GitHub</a></li>
+    </ul>
+    <div class="poster">
+      <p>Sunt lângă posterul cu „Valid sau nu?”.</p>
+      <p>Dacă v-a plăcut, o etichetă pe poster mă ajută. Votul publicului reprezintă 30% din punctaj.</p>
+    </div>
+    <p class="sign">Rafael-Dorian Butaș, Facultatea de Automatică și Calculatoare, UTCN. Lucrare de licență, 2026. Argumentele sunt din datele publice ale competiției, traduse din engleză.</p>
+  </section>
+
+</main>
+<script>
+(() => {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const setForm = (q, form) => {
+    q.querySelectorAll('.arg .w').forEach((el) => { el.hidden = form === 'litere'; });
+    q.querySelectorAll('.arg .l').forEach((el) => { el.hidden = form !== 'litere'; });
+    q.querySelectorAll('.swap button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.form === form)));
+  };
+  document.querySelectorAll('.q').forEach((q) => {
+    q.querySelectorAll('.choices button').forEach((b) => b.addEventListener('click', () => {
+      const a = b.dataset.a;
+      q.classList.add('answered');
+      q.querySelector('.you').textContent = 'Ați răspuns: ' + (a === 'da' ? 'rezultă' : 'nu rezultă') + '.';
+      q.querySelector('.echo').textContent = a === q.dataset.answer ? q.dataset.right : q.dataset.wrong;
+      q.querySelector('.choices').hidden = true;
+      q.querySelector('.reveal').hidden = false;
+      setForm(q, 'litere');
+    }));
+    q.querySelectorAll('.swap button').forEach((b) => b.addEventListener('click', () => setForm(q, b.dataset.form)));
+  });
+  document.querySelectorAll('.next').forEach((b) => b.addEventListener('click', () => {
+    const target = document.getElementById(b.dataset.next);
+    target.hidden = false;
+    b.hidden = true;
+    target.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+    const h = target.querySelector('h2');
+    if (h) h.focus({ preventScroll: true });
+  }));
+})();
+</script>
+</body>
+</html>

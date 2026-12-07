@@ -27,6 +27,11 @@
   }
   main { max-width: 34rem; margin: 0 auto; padding: 20px 16px 48px; }
   [hidden] { display: none !important; }
+  html[lang="ro"] [lang="en"], html[lang="en"] [lang="ro"] { display: none !important; }
+  main { position: relative; }
+  .lang { position: absolute; top: 10px; right: 16px; display: inline-flex; border: 1.5px solid var(--ink); }
+  .lang button { border: 0; background: var(--paper); padding: 6px 12px; font-size: 14px; font-weight: 600; min-width: 44px; min-height: 36px; }
+  .lang button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 
   .ask { margin: 0 0 14px; font-size: 17px; }
   .count { margin: 0 0 10px; font-size: 14px; color: var(--quiet); }
@@ -66,7 +71,7 @@
   .swap button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 
   .verdict { margin: 20px 0 6px; font: 700 26px/1.15 var(--serif); }
-  .verdict span { color: var(--red); }
+  .verdict span span { color: var(--red); }
   .you { margin: 0; font-size: 15px; color: var(--quiet); }
   .why { margin: 12px 0 0; }
 
@@ -77,101 +82,137 @@
   .facts li { display: grid; grid-template-columns: 6.6rem 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--rule); align-items: baseline; }
   .facts li:last-child { border-bottom: 1px solid var(--rule); }
   .facts strong { font: 700 22px/1.1 var(--serif); white-space: nowrap; }
-  .facts span { font-size: 16px; }
+  .facts li > span { font-size: 16px; }
   .links { margin: 20px 0 0; padding: 0; list-style: none; }
   .links li + li { margin-top: 10px; }
   a { color: var(--red); text-underline-offset: 3px; }
   .poster { margin-top: 26px; padding: 16px; background: var(--ink); color: #fff; }
   .poster p { margin: 0; }
-  .poster p + p { margin-top: 8px; }
+  .poster p:nth-child(n+3) { margin-top: 8px; }
   .work .sign { margin: 22px 0 0; font-size: 14px; color: var(--quiet); }
 
-  @media (min-width: 30rem) { .arg { font-size: 24px; padding: 20px; } main { padding-top: 36px; } }
+  @media (min-width: 30rem) { .arg { font-size: 24px; padding: 20px; } main { padding-top: 36px; } .lang { top: 26px; } }
   @media (prefers-reduced-motion: reduce) { .arg .l { animation: none; } html { scroll-behavior: auto; } }
 </style>
 </head>
 <body>
 <main>
 
+  <div class="lang" role="group" aria-label="Limba / Language">
+    <button type="button" data-lang="ro" aria-pressed="true" aria-label="Română">RO</button>
+    <button type="button" data-lang="en" aria-pressed="false" aria-label="English">EN</button>
+  </div>
+
   <section class="q" id="q1" data-answer="da"
            data-right="Modelul de limbaj de la care am pornit greșește la 4 din 10 astfel de argumente."
-           data-wrong="Modelul de limbaj de la care am pornit răspunde la fel la 4 din 10 astfel de argumente.">
-    <p class="count">Argumentul 1 din 2</p>
-    <p class="ask">Presupuneți că premisele sunt adevărate. Concluzia rezultă din ele?</p>
-    <div class="arg" role="group" aria-label="Argumentul">
-      <p><span class="w">Orice <i>pisică</i> este o <i>creatură invizibilă</i>.</span><span class="l" hidden>Toți <b>A</b> sunt <b>B</b>.</span></p>
-      <p><span class="w">Unele <i>pisici</i> sunt <i>animale</i>.</span><span class="l" hidden>Unii <b>A</b> sunt <b>C</b>.</span></p>
-      <p class="concl"><span class="w">Deci unele <i>animale</i> sunt <i>invizibile</i>.</span><span class="l" hidden>Deci unii <b>C</b> sunt <b>B</b>.</span></p>
+           data-wrong="Modelul de limbaj de la care am pornit răspunde la fel la 4 din 10 astfel de argumente."
+           data-right-en="The language model I started from gets 4 in 10 arguments like this wrong."
+           data-wrong-en="The language model I started from gives the same answer on 4 in 10 arguments like this.">
+    <p class="count"><span lang="ro">Argumentul 1 din 2</span><span lang="en">Argument 1 of 2</span></p>
+    <p class="ask"><span lang="ro">Presupuneți că premisele sunt adevărate. Concluzia rezultă din ele?</span><span lang="en">Assume the premises are true. Does the conclusion follow from them?</span></p>
+    <div class="arg" role="group" aria-label="Argument">
+      <p><span class="w"><span lang="ro">Orice <i>pisică</i> este o <i>creatură invizibilă</i>.</span><span lang="en">Every <i>cat</i> is an <i>invisible creature</i>.</span></span><span class="l" hidden><span lang="ro">Toți <b>A</b> sunt <b>B</b>.</span><span lang="en">All <b>A</b> are <b>B</b>.</span></span></p>
+      <p><span class="w"><span lang="ro">Unele <i>pisici</i> sunt <i>animale</i>.</span><span lang="en">A number of <i>cats</i> are <i>animals</i>.</span></span><span class="l" hidden><span lang="ro">Unii <b>A</b> sunt <b>C</b>.</span><span lang="en">Some <b>A</b> are <b>C</b>.</span></span></p>
+      <p class="concl"><span class="w"><span lang="ro">Deci unele <i>animale</i> sunt <i>invizibile</i>.</span><span lang="en">Consequently, a portion of <i>animals</i> are <i>invisible</i>.</span></span><span class="l" hidden><span lang="ro">Deci unii <b>C</b> sunt <b>B</b>.</span><span lang="en">Therefore, some <b>C</b> are <b>B</b>.</span></span></p>
     </div>
     <div class="choices">
-      <button type="button" data-a="da">Rezultă</button>
-      <button type="button" data-a="nu">Nu rezultă</button>
+      <button type="button" data-a="da"><span lang="ro">Rezultă</span><span lang="en">It follows</span></button>
+      <button type="button" data-a="nu"><span lang="ro">Nu rezultă</span><span lang="en">It does not follow</span></button>
     </div>
     <div class="reveal" hidden aria-live="polite">
-      <p class="legend"><b>A</b> pisici, <b>B</b> creaturi invizibile, <b>C</b> animale</p>
-      <div class="swap" role="group" aria-label="Cum e scris argumentul">
-        <button type="button" data-form="litere" aria-pressed="true">cu litere</button>
-        <button type="button" data-form="cuvinte" aria-pressed="false">cu cuvinte</button>
+      <p class="legend"><span lang="ro"><b>A</b> pisici, <b>B</b> creaturi invizibile, <b>C</b> animale</span><span lang="en"><b>A</b> cats, <b>B</b> invisible creatures, <b>C</b> animals</span></p>
+      <div class="swap" role="group" aria-label="Litere / Letters">
+        <button type="button" data-form="litere" aria-pressed="true"><span lang="ro">cu litere</span><span lang="en">with letters</span></button>
+        <button type="button" data-form="cuvinte" aria-pressed="false"><span lang="ro">cu cuvinte</span><span lang="en">with words</span></button>
       </div>
-      <p class="verdict"><span>Rezultă.</span> Argumentul este valid.</p>
+      <p class="verdict"><span lang="ro"><span>Rezultă.</span> Argumentul este valid.</span><span lang="en"><span>It follows.</span> The argument is valid.</span></p>
       <p class="you"></p>
-      <p class="why">Prima premisă e absurdă, dar întrebarea era dacă din premise rezultă concluzia. Dacă premisele ar fi adevărate, ar fi adevărată și concluzia, orice ați pune în locul literelor.</p>
+      <p class="why"><span lang="ro">Prima premisă e absurdă, dar întrebarea era dacă din premise rezultă concluzia. Dacă premisele ar fi adevărate, ar fi adevărată și concluzia, orice ați pune în locul literelor.</span><span lang="en">The first premise is absurd, but the question was whether the conclusion follows from the premises. If the premises were true, the conclusion would be true as well, whatever you put in place of the letters.</span></p>
       <p class="why echo"></p>
-      <button type="button" class="next" data-next="q2">Încă un argument</button>
+      <button type="button" class="next" data-next="q2"><span lang="ro">Încă un argument</span><span lang="en">One more argument</span></button>
     </div>
   </section>
 
   <section class="q" id="q2" hidden data-answer="nu"
            data-right="Modelul de limbaj de la care am pornit greșește la unul din patru astfel de argumente."
-           data-wrong="Modelul de limbaj de la care am pornit răspunde la fel la unul din patru astfel de argumente.">
-    <p class="count">Argumentul 2 din 2</p>
-    <p class="ask">Presupuneți că premisele sunt adevărate. Concluzia rezultă din ele?</p>
-    <div class="arg" role="group" aria-label="Argumentul">
-      <p><span class="w">Orice <i>floare</i> este o <i>plantă</i>.</span><span class="l" hidden>Toți <b>A</b> sunt <b>B</b>.</span></p>
-      <p><span class="w">Toți <i>trandafirii</i> sunt <i>plante</i>.</span><span class="l" hidden>Toți <b>C</b> sunt <b>B</b>.</span></p>
-      <p class="concl"><span class="w">Deci toți <i>trandafirii</i> sunt <i>flori</i>.</span><span class="l" hidden>Deci toți <b>C</b> sunt <b>A</b>.</span></p>
+           data-wrong="Modelul de limbaj de la care am pornit răspunde la fel la unul din patru astfel de argumente."
+           data-right-en="The language model I started from gets one in four arguments like this wrong."
+           data-wrong-en="The language model I started from gives the same answer on one in four arguments like this.">
+    <p class="count"><span lang="ro">Argumentul 2 din 2</span><span lang="en">Argument 2 of 2</span></p>
+    <p class="ask"><span lang="ro">Presupuneți că premisele sunt adevărate. Concluzia rezultă din ele?</span><span lang="en">Assume the premises are true. Does the conclusion follow from them?</span></p>
+    <div class="arg" role="group" aria-label="Argument">
+      <p><span class="w"><span lang="ro">Orice <i>floare</i> este o <i>plantă</i>.</span><span lang="en">Every single <i>flower</i> is a <i>plant</i>.</span></span><span class="l" hidden><span lang="ro">Toți <b>A</b> sunt <b>B</b>.</span><span lang="en">All <b>A</b> are <b>B</b>.</span></span></p>
+      <p><span class="w"><span lang="ro">Toți <i>trandafirii</i> sunt <i>plante</i>.</span><span lang="en">Any and all <i>roses</i> are also <i>plants</i>.</span></span><span class="l" hidden><span lang="ro">Toți <b>C</b> sunt <b>B</b>.</span><span lang="en">All <b>C</b> are <b>B</b>.</span></span></p>
+      <p class="concl"><span class="w"><span lang="ro">Deci toți <i>trandafirii</i> sunt <i>flori</i>.</span><span lang="en">This implies that all <i>roses</i> are <i>flowers</i>.</span></span><span class="l" hidden><span lang="ro">Deci toți <b>C</b> sunt <b>A</b>.</span><span lang="en">Therefore, all <b>C</b> are <b>A</b>.</span></span></p>
     </div>
     <div class="choices">
-      <button type="button" data-a="da">Rezultă</button>
-      <button type="button" data-a="nu">Nu rezultă</button>
+      <button type="button" data-a="da"><span lang="ro">Rezultă</span><span lang="en">It follows</span></button>
+      <button type="button" data-a="nu"><span lang="ro">Nu rezultă</span><span lang="en">It does not follow</span></button>
     </div>
     <div class="reveal" hidden aria-live="polite">
-      <p class="legend"><b>A</b> flori, <b>B</b> plante, <b>C</b> trandafiri</p>
-      <div class="swap" role="group" aria-label="Cum e scris argumentul">
-        <button type="button" data-form="litere" aria-pressed="true">cu litere</button>
-        <button type="button" data-form="cuvinte" aria-pressed="false">cu cuvinte</button>
+      <p class="legend"><span lang="ro"><b>A</b> flori, <b>B</b> plante, <b>C</b> trandafiri</span><span lang="en"><b>A</b> flowers, <b>B</b> plants, <b>C</b> roses</span></p>
+      <div class="swap" role="group" aria-label="Litere / Letters">
+        <button type="button" data-form="litere" aria-pressed="true"><span lang="ro">cu litere</span><span lang="en">with letters</span></button>
+        <button type="button" data-form="cuvinte" aria-pressed="false"><span lang="ro">cu cuvinte</span><span lang="en">with words</span></button>
       </div>
-      <p class="verdict"><span>Nu rezultă.</span> Argumentul nu este valid.</p>
+      <p class="verdict"><span lang="ro"><span>Nu rezultă.</span> Argumentul nu este valid.</span><span lang="en"><span>It does not follow.</span> The argument is not valid.</span></p>
       <p class="you"></p>
-      <p class="why">Concluzia e adevărată, dar nu rezultă din premise. Aceeași formă, cu alți termeni: toate pisicile sunt animale, toți câinii sunt animale, deci toți câinii sunt pisici.</p>
+      <p class="why"><span lang="ro">Concluzia e adevărată, dar nu rezultă din premise. Aceeași formă, cu alți termeni: toate pisicile sunt animale, toți câinii sunt animale, deci toți câinii sunt pisici.</span><span lang="en">The conclusion is true, but it does not follow from the premises. The same form, with other terms: all cats are animals, all dogs are animals, therefore all dogs are cats.</span></p>
       <p class="why echo"></p>
-      <button type="button" class="next" data-next="work">Ce am făcut cu asta</button>
+      <button type="button" class="next" data-next="work"><span lang="ro">Ce am făcut cu asta</span><span lang="en">What I did with this</span></button>
     </div>
   </section>
 
   <section class="work" id="work" hidden>
-    <h2 tabindex="-1">Ce am făcut cu asta</h2>
-    <p>Un model de limbaj acceptă mai ușor un argument dacă concluzia este plauzibilă. Sistemul din lucrarea mea de licență înlocuiește cuvintele cu litere, apoi un program verifică forma după regulile logicii clasice. Separat, un model antrenat suplimentar de mine dă și el un verdict.</p>
+    <h2 tabindex="-1"><span lang="ro">Ce am făcut cu asta</span><span lang="en">What I did with this</span></h2>
+    <p lang="ro">Un model de limbaj acceptă mai ușor un argument dacă concluzia este plauzibilă. Sistemul din lucrarea mea de licență înlocuiește cuvintele cu litere, apoi un program verifică forma după regulile logicii clasice. Separat, un model antrenat suplimentar de mine dă și el un verdict.</p>
+    <p lang="en">A language model accepts an argument more easily if its conclusion is plausible. The system from my bachelor's thesis replaces the words with letters, then a program checks the form against the rules of Aristotelian logic. Separately, a model that I trained further gives a verdict of its own.</p>
     <ul class="facts">
-      <li><strong>100%</strong><span>la testul oficial de validitate în engleză. Modelul de bază avea 78,0%.</span></li>
-      <li><strong>98,4%</strong><span>acuratețe în alte 11 limbi, de la 60,9%.</span></li>
-      <li><strong>11 din 45</strong><span>de echipe au atins scorul maxim la prima probă din SemEval-2026 Task 11, printre care și a noastră.</span></li>
+      <li><strong>100%</strong><span lang="ro">la testul oficial de validitate în engleză. Modelul de bază avea 78,0%.</span><span lang="en">on the official English validity test. The base model had 78.0%.</span></li>
+      <li><strong><span lang="ro">98,4%</span><span lang="en">98.4%</span></strong><span lang="ro">acuratețe în alte 11 limbi, de la 60,9%.</span><span lang="en">accuracy in 11 other languages, up from 60.9%.</span></li>
+      <li><strong><span lang="ro">11 din 45</span><span lang="en">11 of 45</span></strong><span lang="ro">de echipe au atins scorul maxim la prima probă din SemEval-2026 Task 11, printre care și a noastră.</span><span lang="en">teams reached the maximum score on the first subtask of SemEval-2026 Task 11, ours among them.</span></li>
     </ul>
     <ul class="links">
-      <li><a href="https://aclanthology.org/2026.semeval-1.423/">Articolul, în ACL Anthology</a></li>
-      <li><a href="https://github.com/ButasRafael/semeval2026-task11">Codul, pe GitHub</a></li>
+      <li><a href="https://aclanthology.org/2026.semeval-1.423/"><span lang="ro">Articolul, în ACL Anthology</span><span lang="en">The paper, in the ACL Anthology</span></a></li>
+      <li><a href="https://github.com/ButasRafael/semeval2026-task11"><span lang="ro">Codul, pe GitHub</span><span lang="en">The code, on GitHub</span></a></li>
     </ul>
     <div class="poster">
-      <p>Sunt lângă posterul cu „Valid sau nu?”.</p>
-      <p>Dacă v-a plăcut, o etichetă pe poster mă ajută. Votul publicului reprezintă 30% din punctaj.</p>
+      <p lang="ro">Sunt lângă posterul cu „Valid sau nu?”.</p>
+      <p lang="en">I am next to the poster with “Valid sau nu?” on it.</p>
+      <p lang="ro">Dacă v-a plăcut, o etichetă pe poster mă ajută. Votul publicului reprezintă 30% din punctaj.</p>
+      <p lang="en">If you liked it, a sticker on the poster helps me. The audience vote is 30% of the score.</p>
     </div>
-    <p class="sign">Rafael-Dorian Butaș, Facultatea de Automatică și Calculatoare, UTCN. Lucrare de licență, 2026. Argumentele sunt din datele publice ale competiției, traduse din engleză.</p>
+    <p class="sign" lang="ro">Rafael-Dorian Butaș, Facultatea de Automatică și Calculatoare, UTCN. Lucrare de licență, 2026. Argumentele sunt din datele publice ale competiției, traduse din engleză.</p>
+    <p class="sign" lang="en">Rafael-Dorian Butaș, Faculty of Automation and Computer Science, Technical University of Cluj-Napoca. Bachelor's thesis, 2026. The arguments are from the competition's public data, in their original wording.</p>
   </section>
 
 </main>
 <script>
 (() => {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const root = document.documentElement;
+  const TITLE = { ro: document.title, en: 'Valid or not? A 20-second logic test' };
+  // The two lines that depend on the visitor's answer, in the language shown.
+  const say = (q) => {
+    const a = q.dataset.given;
+    if (!a) return;
+    const en = root.lang === 'en';
+    q.querySelector('.you').textContent = en
+      ? 'You answered: ' + (a === 'da' ? 'it follows' : 'it does not follow') + '.'
+      : 'Ați răspuns: ' + (a === 'da' ? 'rezultă' : 'nu rezultă') + '.';
+    const right = a === q.dataset.answer;
+    q.querySelector('.echo').textContent = en ? (right ? q.dataset.rightEn : q.dataset.wrongEn) : (right ? q.dataset.right : q.dataset.wrong);
+  };
+  // Romanian unless the address ends in #en (the QR on the pitch slide) or the visitor taps EN.
+  const setLang = (lang, keep) => {
+    root.lang = lang;
+    document.title = TITLE[lang];
+    document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+    document.querySelectorAll('.q').forEach(say);
+    if (keep) { try { history.replaceState(null, '', lang === 'en' ? '#en' : location.pathname + location.search); } catch (e) { /* file: pages */ } }
+  };
+  document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang, true)));
+  if (location.hash.toLowerCase() === '#en') setLang('en', false);
   const setForm = (q, form) => {
     q.querySelectorAll('.arg .w').forEach((el) => { el.hidden = form === 'litere'; });
     q.querySelectorAll('.arg .l').forEach((el) => { el.hidden = form !== 'litere'; });
@@ -181,8 +222,8 @@
     q.querySelectorAll('.choices button').forEach((b) => b.addEventListener('click', () => {
       const a = b.dataset.a;
       q.classList.add('answered');
-      q.querySelector('.you').textContent = 'Ați răspuns: ' + (a === 'da' ? 'rezultă' : 'nu rezultă') + '.';
-      q.querySelector('.echo').textContent = a === q.dataset.answer ? q.dataset.right : q.dataset.wrong;
+      q.dataset.given = a;
+      say(q);
       q.querySelector('.choices').hidden = true;
       q.querySelector('.reveal').hidden = false;
       setForm(q, 'litere');
